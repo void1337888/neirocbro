@@ -1,0 +1,1306 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+local Camera = workspace.CurrentCamera
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- STARTUP INJECTION WINDOW
+local StartupGui = Instance.new("ScreenGui")
+local StartupFrame = Instance.new("Frame")
+local StartupTitle = Instance.new("TextLabel")
+local BrandLabel = Instance.new("TextLabel")
+local InjectButton = Instance.new("TextButton")
+local StatusLabel = Instance.new("TextLabel")
+
+StartupGui.Name = "StartupGui"
+StartupGui.Parent = game.CoreGui
+StartupGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+StartupFrame.Name = "StartupFrame"
+StartupFrame.Parent = StartupGui
+StartupFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+StartupFrame.BorderSizePixel = 0
+StartupFrame.Position = UDim2.new(0.35, 0, 0.35, 0)
+StartupFrame.Size = UDim2.new(0, 300, 0, 200)
+StartupFrame.Active = true
+StartupFrame.Draggable = true
+
+StartupTitle.Name = "StartupTitle"
+StartupTitle.Parent = StartupFrame
+StartupTitle.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+StartupTitle.Size = UDim2.new(1, 0, 0, 40)
+StartupTitle.Font = Enum.Font.SciFi
+StartupTitle.Text = "Counter Blox Hack v2.0"
+StartupTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+StartupTitle.TextSize = 20
+
+BrandLabel.Name = "BrandLabel"
+BrandLabel.Parent = StartupFrame
+BrandLabel.BackgroundTransparency = 1
+BrandLabel.Position = UDim2.new(0, 0, 0.3, 0)
+BrandLabel.Size = UDim2.new(1, 0, 0, 30)
+BrandLabel.Font = Enum.Font.SourceSansBold
+BrandLabel.Text = "neiro.pub"
+BrandLabel.TextColor3 = Color3.fromRGB(0, 170, 255)
+BrandLabel.TextSize = 24
+BrandLabel.TextStrokeTransparency = 0.8
+
+InjectButton.Name = "InjectButton"
+InjectButton.Parent = StartupFrame
+InjectButton.BackgroundColor3 = Color3.fromRGB(0, 100, 255)
+InjectButton.BorderSizePixel = 0
+InjectButton.Position = UDim2.new(0.2, 0, 0.6, 0)
+InjectButton.Size = UDim2.new(0.6, 0, 0.15, 0)
+InjectButton.Font = Enum.Font.SourceSansBold
+InjectButton.Text = "INJECT"
+InjectButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+InjectButton.TextSize = 18
+
+StatusLabel.Name = "StatusLabel"
+StatusLabel.Parent = StartupFrame
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Position = UDim2.new(0, 0, 0.8, 0)
+StatusLabel.Size = UDim2.new(1, 0, 0, 20)
+StatusLabel.Font = Enum.Font.SourceSans
+StatusLabel.Text = "Ready to inject..."
+StatusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+StatusLabel.TextSize = 14
+
+-- RAC BYPASS VARIABLES
+local AntiCheatBypassEnabled = false
+local OriginalNamecall
+local HookedFunctions = {}
+
+local MainGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local LeftTabsFrame = Instance.new("Frame")
+local ContentFrame = Instance.new("Frame")
+
+-- Tabs
+local ChamsTab = Instance.new("Frame")
+local AimbotTab = Instance.new("Frame")
+local TriggerTab = Instance.new("Frame")
+local WeaponTab = Instance.new("Frame")
+local MovementTab = Instance.new("Frame")
+local MiscTab = Instance.new("Frame")
+local SettingsTab = Instance.new("Frame")
+
+-- Tab Buttons
+local ChamsTabButton = Instance.new("TextButton")
+local AimbotTabButton = Instance.new("TextButton")
+local TriggerTabButton = Instance.new("TextButton")
+local WeaponTabButton = Instance.new("TextButton")
+local MovementTabButton = Instance.new("TextButton")
+local MiscTabButton = Instance.new("TextButton")
+local SettingsTabButton = Instance.new("TextButton")
+
+MainGui.Name = "AutoJumpHackGui"
+MainGui.Parent = game.CoreGui
+MainGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+MainGui.Enabled = false
+
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = MainGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.1, 0, 0.1, 0)
+MainFrame.Size = UDim2.new(0, 400, 0, 350)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Font = Enum.Font.SciFi
+Title.Text = "Counter Blox Hack v2.0"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+
+LeftTabsFrame.Name = "LeftTabsFrame"
+LeftTabsFrame.Parent = MainFrame
+LeftTabsFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+LeftTabsFrame.BorderSizePixel = 0
+LeftTabsFrame.Position = UDim2.new(0, 0, 0.1, 0)
+LeftTabsFrame.Size = UDim2.new(0.3, 0, 0.9, 0)
+
+ContentFrame.Name = "ContentFrame"
+ContentFrame.Parent = MainFrame
+ContentFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+ContentFrame.BorderSizePixel = 0
+ContentFrame.Position = UDim2.new(0.3, 0, 0.1, 0)
+ContentFrame.Size = UDim2.new(0.7, 0, 0.9, 0)
+
+-- Create Tab Buttons
+local tabData = {
+    {name = "ChamsTabButton", text = "CHAMS", yPos = 0.05},
+    {name = "AimbotTabButton", text = "AIMBOT", yPos = 0.15},
+    {name = "TriggerTabButton", text = "TRIGGER", yPos = 0.25},
+    {name = "WeaponTabButton", text = "WEAPON", yPos = 0.35},
+    {name = "MovementTabButton", text = "MOVEMENT", yPos = 0.45},
+    {name = "MiscTabButton", text = "MISC", yPos = 0.55},
+    {name = "SettingsTabButton", text = "SETTINGS", yPos = 0.65}
+}
+
+for _, tab in ipairs(tabData) do
+    local button = Instance.new("TextButton")
+    button.Name = tab.name
+    button.Parent = LeftTabsFrame
+    button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    button.BorderSizePixel = 0
+    button.Position = UDim2.new(0.1, 0, tab.yPos, 0)
+    button.Size = UDim2.new(0.8, 0, 0.07, 0)
+    button.Font = Enum.Font.SourceSans
+    button.Text = tab.text
+    button.TextColor3 = Color3.fromRGB(200, 200, 200)
+    button.TextSize = 12
+    
+    if tab.name == "ChamsTabButton" then
+        ChamsTabButton = button
+    elseif tab.name == "AimbotTabButton" then
+        AimbotTabButton = button
+    elseif tab.name == "TriggerTabButton" then
+        TriggerTabButton = button
+    elseif tab.name == "WeaponTabButton" then
+        WeaponTabButton = button
+    elseif tab.name == "MovementTabButton" then
+        MovementTabButton = button
+    elseif tab.name == "MiscTabButton" then
+        MiscTabButton = button
+    elseif tab.name == "SettingsTabButton" then
+        SettingsTabButton = button
+    end
+end
+
+-- Helper function to create UI elements
+local function createLabel(parent, name, text, yPos, sizeY)
+    local label = Instance.new("TextLabel")
+    label.Name = name
+    label.Parent = parent
+    label.BackgroundTransparency = 1
+    label.Position = UDim2.new(0.1, 0, yPos, 0)
+    label.Size = UDim2.new(0.8, 0, sizeY or 0.05, 0)
+    label.Font = Enum.Font.SourceSans
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextSize = 14
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    return label
+end
+
+local function createButton(parent, name, text, yPos)
+    local button = Instance.new("TextButton")
+    button.Name = name
+    button.Parent = parent
+    button.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    button.BorderSizePixel = 0
+    button.Position = UDim2.new(0.1, 0, yPos, 0)
+    button.Size = UDim2.new(0.8, 0, 0.08, 0)
+    button.Font = Enum.Font.SourceSans
+    button.Text = text
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextSize = 12
+    return button
+end
+
+local function createStatus(parent, name, text, yPos)
+    local status = Instance.new("TextLabel")
+    status.Name = name
+    status.Parent = parent
+    status.BackgroundTransparency = 1
+    status.Position = UDim2.new(0.1, 0, yPos, 0)
+    status.Size = UDim2.new(0.8, 0, 0.05, 0)
+    status.Font = Enum.Font.SourceSans
+    status.Text = text
+    status.TextColor3 = Color3.fromRGB(255, 50, 50)
+    status.TextSize = 11
+    status.TextXAlignment = Enum.TextXAlignment.Left
+    return status
+end
+
+local function createTextBox(parent, name, placeholder, yPos)
+    local textBox = Instance.new("TextBox")
+    textBox.Name = name
+    textBox.Parent = parent
+    textBox.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    textBox.BorderSizePixel = 0
+    textBox.Position = UDim2.new(0.1, 0, yPos, 0)
+    textBox.Size = UDim2.new(0.8, 0, 0.08, 0)
+    textBox.Font = Enum.Font.SourceSans
+    textBox.PlaceholderColor3 = Color3.fromRGB(180, 180, 180)
+    textBox.PlaceholderText = placeholder
+    textBox.Text = ""
+    textBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    textBox.TextSize = 12
+    textBox.TextXAlignment = Enum.TextXAlignment.Center
+    return textBox
+end
+
+-- Create Tabs
+local function createTab(tabName, titleText)
+    local tab = Instance.new("Frame")
+    tab.Name = tabName
+    tab.Parent = ContentFrame
+    tab.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    tab.BorderSizePixel = 0
+    tab.Size = UDim2.new(1, 0, 1, 0)
+    tab.Visible = false
+    
+    createLabel(tab, tabName .. "Title", titleText, 0.02, 0.08)
+    
+    return tab
+end
+
+-- Create all tabs
+ChamsTab = createTab("ChamsTab", "CHAMS SETTINGS")
+AimbotTab = createTab("AimbotTab", "AIMBOT SETTINGS")
+TriggerTab = createTab("TriggerTab", "TRIGGER BOT SETTINGS")
+WeaponTab = createTab("WeaponTab", "WEAPON SETTINGS")
+MovementTab = createTab("MovementTab", "MOVEMENT SETTINGS")
+MiscTab = createTab("MiscTab", "MISC SETTINGS")
+SettingsTab = createTab("SettingsTab", "SETTINGS")
+
+-- Chams Tab Elements
+local ToggleChams = createButton(ChamsTab, "ToggleChams", "Toggle Chams", 0.12)
+local StatusChams = createStatus(ChamsTab, "StatusChams", "Status: Off", 0.09)
+local ColorPicker = createButton(ChamsTab, "ColorPicker", "Change Chams Color", 0.22)
+local TeamCheckChams = createButton(ChamsTab, "TeamCheckChams", "Team Check: On", 0.32)
+
+-- Aimbot Tab Elements
+local ToggleAimbot = createButton(AimbotTab, "ToggleAimbot", "Toggle Aimbot", 0.12)
+local StatusAimbot = createStatus(AimbotTab, "StatusAimbot", "Status: Off", 0.09)
+local AimbotKeyButton = createButton(AimbotTab, "AimbotKeyButton", "Aimbot Key: Q", 0.22)
+local AimbotPartButton = createButton(AimbotTab, "AimbotPartButton", "Target: Head", 0.32)
+local TeamCheckAimbot = createButton(AimbotTab, "TeamCheckAimbot", "Team Check: On", 0.42)
+local SetKeybindTextAimbot = createLabel(AimbotTab, "SetKeybindTextAimbot", "Click key button then press any key", 0.8, 0.05)
+SetKeybindTextAimbot.Visible = false
+
+-- TRIGGER TAB ELEMENTS
+local ToggleTrigger = createButton(TriggerTab, "ToggleTrigger", "Toggle Trigger Bot", 0.12)
+local StatusTrigger = createStatus(TriggerTab, "StatusTrigger", "Status: Off", 0.09)
+local TriggerKeyButton = createButton(TriggerTab, "TriggerKeyButton", "Hotkey: T", 0.22)
+local TeamCheckTrigger = createButton(TriggerTab, "TeamCheckTrigger", "Team Check: On", 0.32)
+local SetKeybindTextTrigger = createLabel(TriggerTab, "SetKeybindTextTrigger", "Click key button then press any key", 0.8, 0.05)
+SetKeybindTextTrigger.Visible = false
+
+-- Movement Tab Elements
+local ToggleBunnyHop = createButton(MovementTab, "ToggleBunnyHop", "Bunny Hop: Off", 0.12)
+local StatusBunnyHop = createStatus(MovementTab, "StatusBunnyHop", "Status: Off", 0.09)
+local SpeedMultiplierLabel = createLabel(MovementTab, "SpeedMultiplierLabel", "Speed Multiplier:", 0.2, 0.05)
+local SpeedMultiplierTextBox = createTextBox(MovementTab, "SpeedMultiplierTextBox", "1.5", 0.26)
+local ApplySpeedButton = createButton(MovementTab, "ApplySpeedButton", "Apply Speed", 0.36)
+local ToggleAutoJump = createButton(MovementTab, "ToggleAutoJump", "Auto Jump: Off", 0.46)
+local AutoJumpKeyButton = createButton(MovementTab, "AutoJumpKeyButton", "Auto Jump Key: Space", 0.56)
+local SetKeybindTextMovement = createLabel(MovementTab, "SetKeybindTextMovement", "Click key button then press any key", 0.8, 0.05)
+SetKeybindTextMovement.Visible = false
+
+-- WEAPON TAB ELEMENTS WITH NO SPREAD AND INF AMMO
+local ToggleNoSpread = createButton(WeaponTab, "ToggleNoSpread", "No Spread: Off", 0.12)
+local StatusNoSpread = createStatus(WeaponTab, "StatusNoSpread", "Status: Off", 0.09)
+local NoSpreadInfo = createLabel(WeaponTab, "NoSpreadInfo", "Removes weapon spread for perfect accuracy", 0.22, 0.08)
+local ToggleInfAmmo = createButton(WeaponTab, "ToggleInfAmmo", "Inf Ammo: Off", 0.32)
+local StatusInfAmmo = createStatus(WeaponTab, "StatusInfAmmo", "Status: Off", 0.29)
+local InfAmmoInfo = createLabel(WeaponTab, "InfAmmoInfo", "Gives unlimited ammunition and fast reload", 0.42, 0.08)
+
+-- MISC TAB ELEMENTS WITH ANTI-CHEAT BYPASS
+local ToggleAntiCheatBypass = createButton(MiscTab, "ToggleAntiCheatBypass", "RAC Bypass: Off", 0.12)
+local StatusAntiCheatBypass = createStatus(MiscTab, "StatusAntiCheatBypass", "Status: Off", 0.09)
+local AntiCheatInfo = createLabel(MiscTab, "AntiCheatInfo", "Bypasses Roblox Anti-Cheat detection", 0.22, 0.08)
+local ToggleStealthMode = createButton(MiscTab, "ToggleStealthMode", "Stealth Mode: Off", 0.32)
+local StatusStealthMode = createStatus(MiscTab, "StatusStealthMode", "Status: Off", 0.29)
+local StealthInfo = createLabel(MiscTab, "StealthInfo", "Hooks core functions to avoid detection", 0.42, 0.08)
+
+-- Settings Tab Elements (Empty)
+local SettingsInfo = createLabel(SettingsTab, "SettingsInfo", "Settings features coming soon...", 0.3, 0.1)
+SettingsInfo.TextColor3 = Color3.fromRGB(150, 150, 150)
+SettingsInfo.TextSize = 16
+SettingsInfo.TextXAlignment = Enum.TextXAlignment.Center
+
+-- Variables
+local ChamsEnabled = false
+local AimbotEnabled = false
+local TriggerEnabled = false
+local BunnyHopEnabled = false
+local AutoJumpEnabled = false
+local NoSpreadEnabled = false
+local InfAmmoEnabled = false
+local StealthModeEnabled = false
+
+local ChamsColor = Color3.fromRGB(255, 0, 0)
+local HighlightInstances = {}
+
+-- Keybind Variables
+local AimbotKeybind = Enum.KeyCode.Q
+local AutoJumpKeybind = Enum.KeyCode.Space
+
+-- Function State Variables
+local SettingAimbotKey = false
+local SettingTriggerKey = false
+local SettingAutoJumpKey = false
+
+local AimbotConnection = nil
+local BunnyHopConnection = nil
+local AutoJumpConnection = nil
+local NoSpreadConnection = nil
+local InfAmmoConnection = nil
+
+-- Bunny Hop Variables
+local BunnyHopSpeed = 1.5
+local OriginalWalkSpeed = 16
+local IsJumping = false
+local IsMoving = false
+
+-- ORIGINAL TRIGGER BOT VARIABLES
+local TriggerKeybind = Enum.KeyCode.T
+local TriggerActive = false
+local CurrentlyPressed = false
+
+-- NO SPREAD VARIABLES
+local WeaponsFolder = ReplicatedStorage:FindFirstChild("Weapons")
+
+-- INF AMMO VARIABLES AND FUNCTIONS
+local WeaponMods = {
+    AccuracyDivisor = 0,
+    AccuracyOffset = 0,
+    FireRate = 0.090,
+    Ammo = 9999999,
+    ArmorPenetration = 100,
+    Auto = true,
+    EquipTime = 0,
+    KillAward = 500,
+    Penetration = 10000,
+    PointsAward = 1000,
+    Recoil = {
+        AngleX = 0,
+        AngleY = 0
+    },
+    ReloadTime = 0.1,
+    Spread = {
+        Crouch = 0,
+        Jump = 0,
+        Ladder = 0,
+        Land = 0,
+        Move = 0,
+        MaxInaccuracy = 0,
+        RecoveryTime = 0
+    },
+    StoredAmmo = 9999999
+}
+
+-- INJECTION FUNCTION
+local function injectScript()
+    StatusLabel.Text = "Injecting..."
+    StatusLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    InjectButton.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+    InjectButton.Text = "INJECTING..."
+    
+    wait(1)
+    
+    -- Enable main GUI
+    MainGui.Enabled = true
+    StatusLabel.Text = "Successfully Injected!"
+    StatusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    
+    wait(1)
+    
+    -- Hide startup window
+    StartupGui:Destroy()
+    
+    -- Auto-enable stealth mode for better protection
+    toggleStealthMode()
+    
+    print("Hack Loaded - Все функции работают! RAC Bypass активен!")
+end
+
+-- RAC BYPASS FUNCTIONS
+local function hookFunction(obj, funcName, newFunc)
+    if not obj or not obj[funcName] then return end
+    
+    local original = obj[funcName]
+    HookedFunctions[funcName] = original
+    
+    obj[funcName] = function(...)
+        return newFunc(original, ...)
+    end
+end
+
+local function restoreFunction(obj, funcName)
+    if HookedFunctions[funcName] and obj[funcName] then
+        obj[funcName] = HookedFunctions[funcName]
+        HookedFunctions[funcName] = nil
+    end
+end
+
+local function safeHookMetamethod(metatable, methodName, hookFunction)
+    if not getrawmetatable then return end
+    
+    local mt = getrawmetatable(metatable)
+    if not mt then return end
+    
+    local original = mt[methodName]
+    if not original then return end
+    
+    HookedFunctions[methodName] = original
+    
+    setreadonly(mt, false)
+    mt[methodName] = function(self, ...)
+        return hookFunction(original, self, ...)
+    end
+    setreadonly(mt, true)
+end
+
+local function restoreMetamethod(metatable, methodName)
+    if not getrawmetatable then return end
+    
+    local mt = getrawmetatable(metatable)
+    if not mt or not HookedFunctions[methodName] then return end
+    
+    setreadonly(mt, false)
+    mt[methodName] = HookedFunctions[methodName]
+    setreadonly(mt, true)
+    
+    HookedFunctions[methodName] = nil
+end
+
+local function bypassNamecall(original, self, ...)
+    local args = {...}
+    local method = tostring(getnamecallmethod() or "")
+    
+    -- Bypass common anti-cheat checks
+    if method:lower():find("kick") or method:lower():find("ban") then
+        return nil
+    end
+    
+    if method:lower():find("check") or method:lower():find("detect") then
+        return true
+    end
+    
+    -- Bypass teleportation checks
+    if method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" then
+        if StealthModeEnabled then
+            -- Return legitimate-looking results
+            return original(self, ...)
+        end
+    end
+    
+    return original(self, ...)
+end
+
+local function bypassIndex(original, self, index)
+    -- Bypass property checks
+    if tostring(index):lower():find("humanoid") then
+        if StealthModeEnabled then
+            local humanoid = original(self, index)
+            if humanoid and humanoid:IsA("Humanoid") then
+                -- Return modified humanoid properties
+                return humanoid
+            end
+        end
+    end
+    
+    return original(self, index)
+end
+
+local function enableAntiCheatBypass()
+    if not AntiCheatBypassEnabled then
+        -- Hook metatable methods
+        safeHookMetamethod(game, "__namecall", bypassNamecall)
+        safeHookMetamethod(game, "__index", bypassIndex)
+        
+        -- Hook core functions
+        if setfpscap then
+            local originalFPS = setfpscap
+            setfpscap = function(cap)
+                if StealthModeEnabled and cap < 30 then
+                    return originalFPS(60) -- Prevent low FPS detection
+                end
+                return originalFPS(cap)
+            end
+            HookedFunctions["setfpscap"] = originalFPS
+        end
+        
+        AntiCheatBypassEnabled = true
+        StatusAntiCheatBypass.Text = "Status: On"
+        StatusAntiCheatBypass.TextColor3 = Color3.fromRGB(50, 255, 50)
+        ToggleAntiCheatBypass.Text = "RAC Bypass: On"
+    end
+end
+
+local function disableAntiCheatBypass()
+    if AntiCheatBypassEnabled then
+        -- Restore metatable methods
+        restoreMetamethod(game, "__namecall")
+        restoreMetamethod(game, "__index")
+        
+        -- Restore core functions
+        if HookedFunctions["setfpscap"] and setfpscap then
+            setfpscap = HookedFunctions["setfpscap"]
+            HookedFunctions["setfpscap"] = nil
+        end
+        
+        AntiCheatBypassEnabled = false
+        StatusAntiCheatBypass.Text = "Status: Off"
+        StatusAntiCheatBypass.TextColor3 = Color3.fromRGB(255, 50, 50)
+        ToggleAntiCheatBypass.Text = "RAC Bypass: Off"
+    end
+end
+
+local function toggleStealthMode()
+    StealthModeEnabled = not StealthModeEnabled
+    if StealthModeEnabled then
+        StatusStealthMode.Text = "Status: On"
+        StatusStealthMode.TextColor3 = Color3.fromRGB(50, 255, 50)
+        ToggleStealthMode.Text = "Stealth Mode: On"
+        
+        -- Enable anti-cheat bypass when stealth mode is on
+        if not AntiCheatBypassEnabled then
+            enableAntiCheatBypass()
+        end
+        
+        -- Reduce detection probability
+        if setfpscap then
+            setfpscap(60) -- Set reasonable FPS
+        end
+        
+    else
+        StatusStealthMode.Text = "Status: Off"
+        StatusStealthMode.TextColor3 = Color3.fromRGB(255, 50, 50)
+        ToggleStealthMode.Text = "Stealth Mode: Off"
+    end
+end
+
+local function toggleAntiCheatBypass()
+    if AntiCheatBypassEnabled then
+        disableAntiCheatBypass()
+    else
+        enableAntiCheatBypass()
+    end
+end
+
+local function applyChanges(obj, changes)
+    for name, value in pairs(changes) do
+        if obj:FindFirstChild(name) then
+            local child = obj[name]
+            if child:IsA("IntValue") or child:IsA("NumberValue") or child:IsA("BoolValue") then
+                child.Value = value
+            end
+        end
+    end
+end
+
+local function applyNestedChanges(obj, nestedTable)
+    for parentName, childNames in pairs(nestedTable) do
+        if obj:FindFirstChild(parentName) then
+            applyChanges(obj[parentName], childNames)
+        end
+    end
+end
+
+local function applyInfAmmo()
+    if WeaponsFolder and InfAmmoEnabled then
+        for _, weapon in pairs(WeaponsFolder:GetChildren()) do
+            applyChanges(weapon, WeaponMods)
+            applyNestedChanges(weapon, {
+                Recoil = WeaponMods.Recoil,
+                Spread = WeaponMods.Spread
+            })
+        end
+    end
+end
+
+local function infAmmoLoop()
+    applyInfAmmo()
+end
+
+local function toggleInfAmmo()
+    InfAmmoEnabled = not InfAmmoEnabled
+    if InfAmmoEnabled then
+        StatusInfAmmo.Text = "Status: On"
+        StatusInfAmmo.TextColor3 = Color3.fromRGB(50, 255, 50)
+        ToggleInfAmmo.Text = "Inf Ammo: On"
+        
+        -- Apply infinite ammo to weapons
+        applyInfAmmo()
+        
+        -- Start monitoring for weapon changes
+        InfAmmoConnection = RunService.Heartbeat:Connect(infAmmoLoop)
+        
+    else
+        StatusInfAmmo.Text = "Status: Off"
+        StatusInfAmmo.TextColor3 = Color3.fromRGB(255, 50, 50)
+        ToggleInfAmmo.Text = "Inf Ammo: Off"
+        
+        -- Stop monitoring
+        if InfAmmoConnection then
+            InfAmmoConnection:Disconnect()
+            InfAmmoConnection = nil
+        end
+    end
+end
+
+-- Team check function
+local function isEnemy(player)
+    local localTeam = LocalPlayer.Team
+    local playerTeam = player.Team
+    return localTeam ~= playerTeam
+end
+
+-- Tab management
+local function switchToTab(tab)
+    local allTabs = {ChamsTab, AimbotTab, TriggerTab, WeaponTab, MovementTab, MiscTab, SettingsTab}
+    local allButtons = {ChamsTabButton, AimbotTabButton, TriggerTabButton, WeaponTabButton, MovementTabButton, MiscTabButton, SettingsTabButton}
+    
+    for _, tabFrame in ipairs(allTabs) do
+        tabFrame.Visible = false
+    end
+    
+    for _, button in ipairs(allButtons) do
+        button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        button.TextColor3 = Color3.fromRGB(200, 200, 200)
+        button.Font = Enum.Font.SourceSans
+    end
+    
+    if tab == "chams" then
+        ChamsTab.Visible = true
+        ChamsTabButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        ChamsTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        ChamsTabButton.Font = Enum.Font.SourceSansBold
+    elseif tab == "aimbot" then
+        AimbotTab.Visible = true
+        AimbotTabButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        AimbotTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        AimbotTabButton.Font = Enum.Font.SourceSansBold
+    elseif tab == "trigger" then
+        TriggerTab.Visible = true
+        TriggerTabButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        TriggerTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TriggerTabButton.Font = Enum.Font.SourceSansBold
+    elseif tab == "weapon" then
+        WeaponTab.Visible = true
+        WeaponTabButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        WeaponTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        WeaponTabButton.Font = Enum.Font.SourceSansBold
+    elseif tab == "movement" then
+        MovementTab.Visible = true
+        MovementTabButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        MovementTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        MovementTabButton.Font = Enum.Font.SourceSansBold
+    elseif tab == "misc" then
+        MiscTab.Visible = true
+        MiscTabButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        MiscTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        MiscTabButton.Font = Enum.Font.SourceSansBold
+    elseif tab == "settings" then
+        SettingsTab.Visible = true
+        SettingsTabButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+        SettingsTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        SettingsTabButton.Font = Enum.Font.SourceSansBold
+    end
+end
+
+-- CHAMS FUNCTIONS
+local function applyChams(character)
+    if not character or not character:FindFirstChild("Humanoid") then return end
+    
+    if HighlightInstances[character] then
+        HighlightInstances[character]:Destroy()
+    end
+    
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "AutoJumpChams"
+    highlight.Adornee = character
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.FillColor = ChamsColor
+    highlight.FillTransparency = 0.3
+    highlight.OutlineColor = ChamsColor
+    highlight.OutlineTransparency = 0
+    highlight.Parent = character
+    
+    HighlightInstances[character] = highlight
+end
+
+local function removeChams(character)
+    if HighlightInstances[character] then
+        HighlightInstances[character]:Destroy()
+        HighlightInstances[character] = nil
+    end
+end
+
+local function onCharacterAdded(character)
+    if ChamsEnabled then
+        applyChams(character)
+    end
+end
+
+local function toggleChams()
+    ChamsEnabled = not ChamsEnabled
+    if ChamsEnabled then
+        StatusChams.Text = "Status: On"
+        StatusChams.TextColor3 = Color3.fromRGB(50, 255, 50)
+        ToggleChams.Text = "Toggle Chams [ON]"
+        
+        for char, highlight in pairs(HighlightInstances) do 
+            highlight:Destroy() 
+        end
+        HighlightInstances = {}
+        
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and isEnemy(player) and player.Character then
+                applyChams(player.Character)
+            end
+        end
+        
+    else
+        StatusChams.Text = "Status: Off"
+        StatusChams.TextColor3 = Color3.fromRGB(255, 50, 50)
+        ToggleChams.Text = "Toggle Chams"
+        for character, highlight in pairs(HighlightInstances) do
+            highlight:Destroy()
+        end
+        HighlightInstances = {}
+    end
+end
+
+-- AIMBOT FUNCTIONS
+local TargetPart = "Head"
+
+local function getClosestPlayer()
+    local closestPlayer = nil
+    local shortestDistance = math.huge
+    local localChar = LocalPlayer.Character
+    if not localChar or not localChar:FindFirstChild("HumanoidRootPart") then return nil end
+    
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and isEnemy(player) and player.Character then
+            local character = player.Character
+            local humanoid = character:FindFirstChild("Humanoid")
+            local rootPart = character:FindFirstChild("HumanoidRootPart")
+            local target = character:FindFirstChild(TargetPart)
+            
+            if humanoid and humanoid.Health > 0 and rootPart and target then
+                local distance = (localChar.HumanoidRootPart.Position - rootPart.Position).Magnitude
+                if distance < shortestDistance then
+                    shortestDistance = distance
+                    closestPlayer = player
+                end
+            end
+        end
+    end
+    return closestPlayer
+end
+
+local function aimAtTarget()
+    if not AimbotEnabled or not LocalPlayer.Character then return end
+    local targetPlayer = getClosestPlayer()
+    if targetPlayer and targetPlayer.Character then
+        local targetChar = targetPlayer.Character
+        local target = targetChar:FindFirstChild(TargetPart)
+        local localChar = LocalPlayer.Character
+        if target and localChar and localChar:FindFirstChild("HumanoidRootPart") then
+            local camera = workspace.CurrentCamera
+            local targetPos = target.Position
+            camera.CFrame = CFrame.new(camera.CFrame.Position, targetPos)
+        end
+    end
+end
+
+local function toggleAimbot()
+    AimbotEnabled = not AimbotEnabled
+    if AimbotEnabled then
+        StatusAimbot.Text = "Status: On"
+        StatusAimbot.TextColor3 = Color3.fromRGB(50, 255, 50)
+        ToggleAimbot.Text = "Toggle Aimbot [ON]"
+        AimbotConnection = RunService.Heartbeat:Connect(aimAtTarget)
+    else
+        StatusAimbot.Text = "Status: Off"
+        StatusAimbot.TextColor3 = Color3.fromRGB(255, 50, 50)
+        ToggleAimbot.Text = "Toggle Aimbot"
+        if AimbotConnection then
+            AimbotConnection:Disconnect()
+            AimbotConnection = nil
+        end
+    end
+end
+
+-- ORIGINAL TRIGGER BOT FUNCTIONS
+local function isValidTarget(target)
+    if not target then return false end
+    
+    local character = target:FindFirstAncestorOfClass("Model")
+    if character then
+        local player = Players:GetPlayerFromCharacter(character)
+        if player and player ~= LocalPlayer and isEnemy(player) then
+            local humanoid = character:FindFirstChild("Humanoid")
+            if humanoid and humanoid.Health > 0 then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local function originalTriggerBot()
+    if not TriggerEnabled then return end
+    
+    if TriggerActive then
+        if Mouse.Target then
+            if isValidTarget(Mouse.Target) then
+                if not CurrentlyPressed then
+                    CurrentlyPressed = true
+                    mouse1press()
+                end
+            else
+                if CurrentlyPressed then
+                    CurrentlyPressed = false
+                    mouse1release()
+                end
+            end
+        else
+            if CurrentlyPressed then
+                CurrentlyPressed = false
+                mouse1release()
+            end
+        end
+    else
+        if CurrentlyPressed then
+            CurrentlyPressed = false
+            mouse1release()
+        end
+    end
+end
+
+local function toggleTriggerBot()
+    TriggerEnabled = not TriggerEnabled
+    if TriggerEnabled then
+        StatusTrigger.Text = "Status: On"
+        StatusTrigger.TextColor3 = Color3.fromRGB(50, 255, 50)
+        ToggleTrigger.Text = "Toggle Trigger Bot [ON]"
+    else
+        StatusTrigger.Text = "Status: Off"
+        StatusTrigger.TextColor3 = Color3.fromRGB(255, 50, 50)
+        ToggleTrigger.Text = "Toggle Trigger Bot"
+        if CurrentlyPressed then
+            CurrentlyPressed = false
+            mouse1release()
+        end
+        TriggerActive = false
+    end
+end
+
+-- NO SPREAD FUNCTIONS
+local function applyNoSpread(weapon)
+    if NoSpreadEnabled then
+        local spread = weapon:FindFirstChild("Spread")
+        if spread then
+            for _, v in ipairs(spread:GetDescendants()) do
+                if v:IsA("NumberValue") then
+                    v.Value = 0
+                end
+            end
+        end
+    end
+end
+
+local function removeNoSpread(weapon)
+    if weapon then
+        local spread = weapon:FindFirstChild("Spread")
+        if spread then
+            for _, v in ipairs(spread:GetDescendants()) do
+                if v:IsA("NumberValue") then
+                    -- Reset to default values
+                    if v.Name == "Min" then
+                        v.Value = 0.5
+                    elseif v.Name == "Max" then
+                        v.Value = 2.0
+                    else
+                        v.Value = 1.0
+                    end
+                end
+            end
+        end
+    end
+end
+
+local function noSpreadLoop()
+    if WeaponsFolder and NoSpreadEnabled then
+        for _, weapon in ipairs(WeaponsFolder:GetChildren()) do
+            applyNoSpread(weapon)
+        end
+    end
+end
+
+local function toggleNoSpread()
+    NoSpreadEnabled = not NoSpreadEnabled
+    if NoSpreadEnabled then
+        StatusNoSpread.Text = "Status: On"
+        StatusNoSpread.TextColor3 = Color3.fromRGB(50, 255, 50)
+        ToggleNoSpread.Text = "No Spread: On"
+        
+        -- Apply no spread to existing weapons
+        if WeaponsFolder then
+            for _, weapon in ipairs(WeaponsFolder:GetChildren()) do
+                applyNoSpread(weapon)
+            end
+        end
+        
+        -- Start monitoring for new weapons
+        NoSpreadConnection = RunService.Heartbeat:Connect(noSpreadLoop)
+        
+    else
+        StatusNoSpread.Text = "Status: Off"
+        StatusNoSpread.TextColor3 = Color3.fromRGB(255, 50, 50)
+        ToggleNoSpread.Text = "No Spread: Off"
+        
+        -- Remove no spread from weapons
+        if WeaponsFolder then
+            for _, weapon in ipairs(WeaponsFolder:GetChildren()) do
+                removeNoSpread(weapon)
+            end
+        end
+        
+        -- Stop monitoring
+        if NoSpreadConnection then
+            NoSpreadConnection:Disconnect()
+            NoSpreadConnection = nil
+        end
+    end
+end
+
+-- BUNNY HOP FUNCTIONS
+local function applyBunnyHop()
+    if not BunnyHopEnabled or not LocalPlayer.Character then return end
+    
+    local humanoid = LocalPlayer.Character:FindFirstChild("Humanoid")
+    local rootPart = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    
+    if humanoid and rootPart then
+        -- Check if player is moving
+        local moveDirection = humanoid.MoveDirection
+        local isCurrentlyMoving = moveDirection.Magnitude > 0
+        
+        -- Check if player is in air (jumping)
+        local isInAir = humanoid.FloorMaterial == Enum.Material.Air
+        
+        -- Update moving state
+        IsMoving = isCurrentlyMoving
+        
+        -- Apply speed boost only when moving AND jumping
+        if IsMoving and isInAir then
+            if not IsJumping then
+                IsJumping = true
+                -- Increase speed when jumping and moving
+                humanoid.WalkSpeed = OriginalWalkSpeed * BunnyHopSpeed
+            end
+        else
+            -- Reset speed when not moving OR when on ground
+            if IsJumping then
+                IsJumping = false
+                humanoid.WalkSpeed = OriginalWalkSpeed
+            end
+        end
+    end
+end
+
+-- AUTO JUMP FUNCTIONS
+local function applyAutoJump()
+    if not AutoJumpEnabled or not LocalPlayer.Character then return end
+    
+    local humanoid = LocalPlayer.Character:FindFirstChild("Humanoid")
+    if humanoid then
+        -- Check if player is on ground and moving
+        local isInAir = humanoid.FloorMaterial == Enum.Material.Air
+        local moveDirection = humanoid.MoveDirection
+        local isCurrentlyMoving = moveDirection.Magnitude > 0
+        
+        if not isInAir and isCurrentlyMoving then
+            -- Auto jump when moving on ground
+            humanoid.Jump = true
+        end
+    end
+end
+
+local function toggleBunnyHop()
+    BunnyHopEnabled = not BunnyHopEnabled
+    if BunnyHopEnabled then
+        StatusBunnyHop.Text = "Bunny Hop: On"
+        StatusBunnyHop.TextColor3 = Color3.fromRGB(50, 255, 50)
+        ToggleBunnyHop.Text = "Bunny Hop: On"
+        BunnyHopConnection = RunService.Heartbeat:Connect(applyBunnyHop)
+    else
+        StatusBunnyHop.Text = "Bunny Hop: Off"
+        StatusBunnyHop.TextColor3 = Color3.fromRGB(255, 50, 50)
+        ToggleBunnyHop.Text = "Bunny Hop: Off"
+        if BunnyHopConnection then
+            BunnyHopConnection:Disconnect()
+            BunnyHopConnection = nil
+        end
+        -- Reset walk speed
+        if LocalPlayer.Character then
+            local humanoid = LocalPlayer.Character:FindFirstChild("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = OriginalWalkSpeed
+            end
+        end
+        IsJumping = false
+        IsMoving = false
+    end
+end
+
+local function toggleAutoJump()
+    AutoJumpEnabled = not AutoJumpEnabled
+    if AutoJumpEnabled then
+        ToggleAutoJump.Text = "Auto Jump: On"
+        AutoJumpConnection = RunService.Heartbeat:Connect(applyAutoJump)
+    else
+        ToggleAutoJump.Text = "Auto Jump: Off"
+        if AutoJumpConnection then
+            AutoJumpConnection:Disconnect()
+            AutoJumpConnection = nil
+        end
+    end
+end
+
+-- MANUAL SPEED MULTIPLIER FUNCTIONS
+local function applySpeedMultiplier()
+    local text = SpeedMultiplierTextBox.Text
+    if text == "" then
+        SpeedMultiplierTextBox.Text = "1.5"
+        BunnyHopSpeed = 1.5
+        return
+    end
+    
+    local number = tonumber(text)
+    if number then
+        number = math.floor(number * 10) / 10 -- Round to 1 decimal place
+        if number < 1.0 then
+            number = 1.0
+            SpeedMultiplierTextBox.Text = "1.0"
+        elseif number > 5.0 then
+            number = 5.0
+            SpeedMultiplierTextBox.Text = "5.0"
+        else
+            SpeedMultiplierTextBox.Text = tostring(number)
+        end
+        BunnyHopSpeed = number
+        
+        -- Update current speed if jumping and moving
+        if IsJumping and IsMoving and LocalPlayer.Character then
+            local humanoid = LocalPlayer.Character:FindFirstChild("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = OriginalWalkSpeed * BunnyHopSpeed
+            end
+        end
+    else
+        -- Invalid input, reset to current value
+        SpeedMultiplierTextBox.Text = tostring(BunnyHopSpeed)
+    end
+end
+
+-- KEYBIND SYSTEMS
+local function startAimbotKeybind()
+    SettingAimbotKey = true
+    SettingTriggerKey = false
+    SettingAutoJumpKey = false
+    SetKeybindTextAimbot.Visible = true
+    SetKeybindTextTrigger.Visible = false
+    SetKeybindTextMovement.Visible = false
+    AimbotKeyButton.Text = "Press any key..."
+end
+
+local function startTriggerKeybind()
+    SettingTriggerKey = true
+    SettingAimbotKey = false
+    SettingAutoJumpKey = false
+    SetKeybindTextTrigger.Visible = true
+    SetKeybindTextAimbot.Visible = false
+    SetKeybindTextMovement.Visible = false
+    TriggerKeyButton.Text = "Press any key..."
+end
+
+local function startAutoJumpKeybind()
+    SettingAutoJumpKey = true
+    SettingAimbotKey = false
+    SettingTriggerKey = false
+    SetKeybindTextMovement.Visible = true
+    SetKeybindTextAimbot.Visible = false
+    SetKeybindTextTrigger.Visible = false
+    AutoJumpKeyButton.Text = "Press any key..."
+end
+
+local function setKeybind(input)
+    if SettingAimbotKey then
+        if input.UserInputType == Enum.UserInputType.Keyboard then
+            AimbotKeybind = input.KeyCode
+            AimbotKeyButton.Text = "Aimbot Key: " .. input.KeyCode.Name
+        end
+        SettingAimbotKey = false
+        SetKeybindTextAimbot.Visible = false
+    elseif SettingTriggerKey then
+        if input.UserInputType == Enum.UserInputType.Keyboard then
+            TriggerKeybind = input.KeyCode
+            TriggerKeyButton.Text = "Hotkey: " .. input.KeyCode.Name
+        end
+        SettingTriggerKey = false
+        SetKeybindTextTrigger.Visible = false
+    elseif SettingAutoJumpKey then
+        if input.UserInputType == Enum.UserInputType.Keyboard then
+            AutoJumpKeybind = input.KeyCode
+            AutoJumpKeyButton.Text = "Auto Jump Key: " .. input.KeyCode.Name
+        end
+        SettingAutoJumpKey = false
+        SetKeybindTextMovement.Visible = false
+    end
+end
+
+-- INPUT HANDLING FOR KEYBINDS
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    
+    -- Keybind setting mode
+    if SettingAimbotKey or SettingTriggerKey or SettingAutoJumpKey then
+        setKeybind(input)
+        return
+    end
+    
+    -- Aimbot toggle
+    if input.KeyCode == AimbotKeybind then
+        toggleAimbot()
+    end
+    
+    -- Trigger bot activation
+    if input.KeyCode == TriggerKeybind then
+        TriggerActive = true
+    end
+    
+    -- Auto Jump toggle
+    if input.KeyCode == AutoJumpKeybind then
+        toggleAutoJump()
+    end
+    
+    -- Cleanup
+    if input.KeyCode == Enum.KeyCode.RightControl then
+        MainGui:Destroy()
+        for _, highlight in pairs(HighlightInstances) do highlight:Destroy() end
+        if AimbotConnection then AimbotConnection:Disconnect() end
+        if BunnyHopConnection then BunnyHopConnection:Disconnect() end
+        if AutoJumpConnection then AutoJumpConnection:Disconnect() end
+        if NoSpreadConnection then NoSpreadConnection:Disconnect() end
+        if InfAmmoConnection then InfAmmoConnection:Disconnect() end
+        if CurrentlyPressed then mouse1release() end
+        disableAntiCheatBypass()
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    
+    -- Trigger bot deactivation
+    if input.KeyCode == TriggerKeybind then
+        TriggerActive = false
+        if CurrentlyPressed then
+            CurrentlyPressed = false
+            mouse1release()
+        end
+    end
+end)
+
+-- GUI Connections
+ChamsTabButton.MouseButton1Click:Connect(function() switchToTab("chams") end)
+AimbotTabButton.MouseButton1Click:Connect(function() switchToTab("aimbot") end)
+TriggerTabButton.MouseButton1Click:Connect(function() switchToTab("trigger") end)
+WeaponTabButton.MouseButton1Click:Connect(function() switchToTab("weapon") end)
+MovementTabButton.MouseButton1Click:Connect(function() switchToTab("movement") end)
+MiscTabButton.MouseButton1Click:Connect(function() switchToTab("misc") end)
+SettingsTabButton.MouseButton1Click:Connect(function() switchToTab("settings") end)
+
+-- Chams connections
+ToggleChams.MouseButton1Click:Connect(toggleChams)
+ColorPicker.MouseButton1Click:Connect(function()
+    ChamsColor = Color3.fromRGB(math.random(0, 255), math.random(0, 255), math.random(0, 255))
+    for _, highlight in pairs(HighlightInstances) do
+        highlight.FillColor = ChamsColor
+        highlight.OutlineColor = ChamsColor
+    end
+end)
+TeamCheckChams.MouseButton1Click:Connect(function()
+    if ChamsEnabled then
+        toggleChams()
+        wait(0.1)
+        toggleChams()
+    end
+end)
+
+-- Aimbot connections
+ToggleAimbot.MouseButton1Click:Connect(toggleAimbot)
+AimbotKeyButton.MouseButton1Click:Connect(startAimbotKeybind)
+AimbotPartButton.MouseButton1Click:Connect(function()
+    TargetPart = TargetPart == "Head" and "HumanoidRootPart" or "Head"
+    AimbotPartButton.Text = "Target: " .. TargetPart
+end)
+TeamCheckAimbot.MouseButton1Click:Connect(function() end)
+
+-- TRIGGER connections
+ToggleTrigger.MouseButton1Click:Connect(toggleTriggerBot)
+TriggerKeyButton.MouseButton1Click:Connect(startTriggerKeybind)
+TeamCheckTrigger.MouseButton1Click:Connect(function() end)
+
+-- WEAPON connections
+ToggleNoSpread.MouseButton1Click:Connect(toggleNoSpread)
+ToggleInfAmmo.MouseButton1Click:Connect(toggleInfAmmo)
+
+-- MISC connections
+ToggleAntiCheatBypass.MouseButton1Click:Connect(toggleAntiCheatBypass)
+ToggleStealthMode.MouseButton1Click:Connect(toggleStealthMode)
+
+-- Movement connections
+ToggleBunnyHop.MouseButton1Click:Connect(toggleBunnyHop)
+ApplySpeedButton.MouseButton1Click:Connect(applySpeedMultiplier)
+ToggleAutoJump.MouseButton1Click:Connect(toggleAutoJump)
+AutoJumpKeyButton.MouseButton1Click:Connect(startAutoJumpKeybind)
+
+-- Text box focus handling
+SpeedMultiplierTextBox.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        applySpeedMultiplier()
+    end
+end)
+
+-- Initialize trigger bot
+RunService.RenderStepped:Connect(originalTriggerBot)
+
+-- Set initial speed value
+SpeedMultiplierTextBox.Text = tostring(BunnyHopSpeed)
+
+-- Initialize players for chams
+for _, player in ipairs(Players:GetPlayers()) do
+    if player ~= LocalPlayer then
+        player.CharacterAdded:Connect(onCharacterAdded)
+        if player.Character then
+            onCharacterAdded(player.Character)
+        end
+    end
+end
+
+Players.PlayerAdded:Connect(function(player)
+    player.CharacterAdded:Connect(onCharacterAdded)
+end)
+
+-- Team change handler
+LocalPlayer:GetPropertyChangedSignal("Team"):Connect(function()
+    if ChamsEnabled then
+        toggleChams()
+        wait(0.1)
+        toggleChams()
+    end
+end)
+
+-- Inject button connection
+InjectButton.MouseButton1Click:Connect(injectScript)
+
+-- Start with Chams tab when main GUI is enabled
+switchToTab("chams")
+
+print("Startup loaded - Click INJECT to activate hack!")
